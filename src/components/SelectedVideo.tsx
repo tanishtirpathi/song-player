@@ -1,17 +1,10 @@
 "use client";
 import Image from 'next/image';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { Video } from '@/types/Video';
 
-type SelectedVideoProps = {
-  activeVideoId: string | null;
-  activeVideo: Video | null;
-  isVideoMode: boolean;
-};
-
-export default function SelectedVideo({ activeVideoId, activeVideo, isVideoMode }: SelectedVideoProps) {
+export default function SelectedVideo({ activeVideoId, activeVideo, isVideoMode }) {
   const [placeholderSrc, setPlaceholderSrc] = useState('/img.png');
-  const iframeRef = useRef<HTMLIFrameElement | null>(null);
+  const iframeRef = useRef(null);
 
   const embedSrc = useMemo(() => {
     if (!activeVideoId) return '';
@@ -56,9 +49,9 @@ export default function SelectedVideo({ activeVideoId, activeVideo, isVideoMode 
                 ? 'opacity-100 scale-100'
                 : 'opacity-0 scale-105 pointer-events-none'
             }`}
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            allowFullScreen
+            allow="autoplay"
             title="YouTube player"
+            allowFullScreen
           />
         )}
 
