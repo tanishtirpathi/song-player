@@ -8,7 +8,7 @@ import Player from '@/components/Player';
 import SearchBar from '@/components/SearchBar';
 export default function Dashboard() {
   const [selectedVideoId, setSelectedVideoId] = useState<string | null>(null);
-  const [isVideoMode, setIsVideoMode] = useState(true);
+  const [isVideoMode, setIsVideoMode] = useState(false);
   const { videos, loading, search } = useYoutubeSearch();
   const activeVideoId = videos.some((video) => video.id === selectedVideoId)
     ? selectedVideoId
