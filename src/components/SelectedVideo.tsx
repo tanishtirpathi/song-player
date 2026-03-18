@@ -1,56 +1,79 @@
 "use client";
 import Image from 'next/image';
-import { useMemo, useState } from 'react';
-import type { Video } from '@/types/Video';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
-type SelectedVideoProps = {
-  activeVideoId: string | null;
-  activeVideo: Video | null;
-};
-
-export default function SelectedVideo({ activeVideoId, activeVideo }: SelectedVideoProps) {
+export default function SelectedVideo({ activeVideoId, activeVideo, isVideoMode }) {
   const [placeholderSrc, setPlaceholderSrc] = useState('/img.png');
+  const iframeRef = useRef(null);
 
   const embedSrc = useMemo(() => {
     if (!activeVideoId) return '';
 
-    const origin = typeof window !== 'undefined' ? encodeURIComponent(window.location.origin) : '';
-    return `https://www.youtube.com/embed/${activeVideoId}?&controls=0&autoplay=1&rel=0&modestbranding=1&iv_load_policy=3&playsinline=1&enablejsapi=1&origin=${origin}`;
+    const origin =
+      typeof window !== 'undefined'
+        ? encodeURIComponent(window.location.origin)
+        : '';
+
+    return `https://www.youtube.com/embed/${activeVideoId}?controls=0&autoplay=1&rel=0&modestbranding=1&playsinline=1&enablejsapi=1&origin=${origin}`;
+  }, [activeVideoId]);
+
+  useEffect(() => {
+    if (!activeVideoId) return;
+
+    const t = setTimeout(() => {
+      iframeRef.current?.contentWindow?.postMessage(
+        JSON.stringify({ event: 'command', func: 'playVideo', args: [] }),
+        '*'
+      );
+    }, 400);
+
+    return () => clearTimeout(t);
   }, [activeVideoId]);
 
   return (
-    <div className="bg-black rounded-lg overflow-hidden min-h-[220px] border border-zinc-800">
-      {activeVideoId ? (
-        <div>
-          <div
-            className="relative w-[100%] aspect-video bg-cover bg-center"
-            style={activeVideo?.thumbnail ? { backgroundImage: `url(${activeVideo.thumbnail})` } : undefined}
-          >
-            <div className="absolute inset-0 bg-black/20" />
-            <iframe
-              id="selected-youtube-player"
-              src={embedSrc}
-              title="YouTube player"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              allowFullScreen
-              data-youtube-player="true"
-              className="absolute inset-0 z-10 h-full w-full opacity-10"
-            />
-          </div>
-        </div>
-      ) : (
-        <div className="h-full min-h-[220px] flex items-center justify-center px-4 py-6">
-          <div className="relative h-[220px] w-[220px]">
-            <Image
-              src={placeholderSrc}
-              onError={() => setPlaceholderSrc('/file.svg')}
-              alt="img.png"
-              fill
-              className="object-contain opacity-90"
-            />
-          </div>
-        </div>
-      )}
+    <div className="w-full max-w-md mx-auto">
+      
+      <div className="group relative aspect-square bg-black border border-zinc-800 overflow-hidden 
+      shadow-[0_20px_60px_rgba(0,0,0,0.6)] transition-all duration-300 hover:scale-[1.01]">
+
+        {/* Video Layer */}
+        {activeVideoId && (
+          <iframe
+            ref={iframeRef}
+            key={activeVideoId}
+            src={embedSrc}
+            className={`absolute inset-0 w-full h-full transition-all duration-500 ${
+              isVideoMode
+                ? 'opacity-100 scale-100'
+                : 'opacity-0 scale-105 pointer-events-none'
+            }`}
+            allow="autoplay"
+          />
+        )}
+
+        {/* Image Layer */}
+        {activeVideo?.thumbnail ? (
+          <Image
+            src={activeVideo.thumbnail}
+            alt={activeVideo.title}
+            fill
+            className={`object-cover transition-all duration-500 ${
+              isVideoMode ? 'opacity-0 scale-110' : 'opacity-100 scale-100'
+            }`}
+          />
+        ) : (
+          <Image
+            src={placeholderSrc}
+            onError={() => setPlaceholderSrc('/file.svg')}
+            alt="placeholder"
+            fill
+            className="object-contain opacity-80"
+          />
+        )}
+
+        {/* Dark overlay for depth */}
+
+      </div>
     </div>
   );
 }

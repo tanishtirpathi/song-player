@@ -55,8 +55,7 @@ export default function Player({ videos, activeVideoId, onSelectVideo }: PlayerP
     const [isMuted, setIsMuted] = useState(false);
     const [duration, setDuration] = useState(0);
     const [currentTime, setCurrentTime] = useState(0);
-    const [pendingSeekPercent, setPendingSeekPercent] = useState(0);
-    const [isSeeking, setIsSeeking] = useState(false);
+    const [isSeeking] = useState(false);
     const playerRef = useRef<InstanceType<NonNullable<Window['YT']>['Player']> | null>(null);
 
     const activeIndex = useMemo(() => {
@@ -65,7 +64,13 @@ export default function Player({ videos, activeVideoId, onSelectVideo }: PlayerP
     }, [activeVideoId, videos]);
 
     const activeVideo = activeIndex >= 0 ? videos[activeIndex] : null;
-    const percent = duration > 0 ? (currentTime / duration) * 100 : 0;
+
+    const goNext = useCallback(() => {
+        if (videos.length === 0) return;
+        const nextIndex = activeIndex < 0 || activeIndex >= videos.length - 1 ? 0 : activeIndex + 1;
+        onSelectVideo(videos[nextIndex].id);
+        setIsPlaying(true);
+    }, [activeIndex, onSelectVideo, videos]);
 
     const postToAllYoutubeIframes = (func: string, args: unknown[] = []) => {
         const iframes = document.querySelectorAll<HTMLIFrameElement>('iframe[data-youtube-player="true"]');
@@ -109,7 +114,14 @@ export default function Player({ videos, activeVideoId, onSelectVideo }: PlayerP
             playerRef.current = new window.YT.Player('selected-youtube-player', {
                 events: {
                     onReady: () => syncPlayerMetrics(),
-                    onStateChange: (event) => setIsPlaying(event.data === 1),
+                    onStateChange: (event) => {
+                        setIsPlaying(event.data === 1);
+
+                        // Automatically continue playback with the next related item.
+                        if (event.data === 0) {
+                            goNext();
+                        }
+                    },
                 },
             });
         };
@@ -126,7 +138,7 @@ export default function Player({ videos, activeVideoId, onSelectVideo }: PlayerP
         };
 
         return () => { window.onYouTubeIframeAPIReady = previousReadyHandler; };
-    }, [activeVideoId, syncPlayerMetrics]);
+    }, [activeVideoId, goNext, syncPlayerMetrics]);
 
     useEffect(() => {
         const intervalId = window.setInterval(syncPlayerMetrics, 500);
@@ -180,66 +192,59 @@ export default function Player({ videos, activeVideoId, onSelectVideo }: PlayerP
         setIsPlaying(true);
     };
 
-    const goNext = () => {
-        if (videos.length === 0) return;
-        const nextIndex = activeIndex < 0 || activeIndex >= videos.length - 1 ? 0 : activeIndex + 1;
-        onSelectVideo(videos[nextIndex].id);
-        setIsPlaying(true);
-    };
-
     return (
-        <div className="w-full  rounded-md px-4 py-3">
+        <div className="mt-3 w-full rounded-xl border border-zinc-800/80 bg-zinc-900/75 px-4 py-3 shadow-lg shadow-black/25 backdrop-blur">
 
             {/* Controls row */}
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center gap-4">
                 {/* Now playing info */}
                 <div className="min-w-0 flex-1">
-                    <p className="text-xs text-zinc-400">Now Playing</p>
-                    <p className="truncate text-sm text-white">{activeVideo?.title ?? 'Select a video to play'}</p>
+                    <p className="text-[11px] uppercase tracking-[0.16em] text-zinc-500">Now Playing</p>
+                    <p className="truncate text-sm font-medium text-zinc-100">{activeVideo?.title ?? 'Select a video to play'}</p>
                 </div>
 
                 {/* Buttons */}
                 <div className="flex items-center gap-2">
                     <button type="button" onClick={goPrev} disabled={videos.length === 0}
-                        className="h-10 w-10 rounded-full bg-zinc-800 text-white hover:bg-zinc-700 disabled:opacity-50"
+                        className="h-10 w-10 rounded-full bg-zinc-800 text-white transition hover:bg-zinc-700 disabled:opacity-50"
                         aria-label="Previous video">
                         <FiSkipBack className="mx-auto h-5 w-5" />
                     </button>
 
                     <button type="button" onClick={() => jumpBy(-10)} disabled={videos.length === 0}
-                        className="h-10 w-10 rounded-full bg-zinc-800 text-white hover:bg-zinc-700 disabled:opacity-50"
+                        className="h-10 w-10 rounded-full bg-zinc-800 text-white transition hover:bg-zinc-700 disabled:opacity-50"
                         aria-label="Rewind 10 seconds">
                         <FiRewind className="mx-auto h-5 w-5" />
                     </button>
 
                     {isPlaying ? (
                         <button type="button" onClick={pause}
-                            className="h-11 w-11 rounded-full bg-red-500 text-white hover:bg-red-400"
+                            className="h-11 w-11 rounded-full bg-red-500 text-white transition hover:bg-red-400"
                             aria-label="Pause">
                             <FiPause className="mx-auto h-5 w-5" />
                         </button>
                     ) : (
                         <button type="button" onClick={play}
-                            className="h-11 w-11 rounded-full bg-red-500 text-white hover:bg-red-400"
+                            className="h-11 w-11 rounded-full bg-red-500 text-white transition hover:bg-red-400"
                             aria-label="Play">
                             <FiPlay className="mx-auto h-5 w-5" />
                         </button>
                     )}
 
                     <button type="button" onClick={() => jumpBy(10)} disabled={videos.length === 0}
-                        className="h-10 w-10 rounded-full bg-zinc-800 text-white hover:bg-zinc-700 disabled:opacity-50"
+                        className="h-10 w-10 rounded-full bg-zinc-800 text-white transition hover:bg-zinc-700 disabled:opacity-50"
                         aria-label="Forward 10 seconds">
                         <FiFastForward className="mx-auto h-5 w-5" />
                     </button>
 
                     <button type="button" onClick={goNext} disabled={videos.length === 0}
-                        className="h-10 w-10 rounded-full bg-zinc-800 text-white hover:bg-zinc-700 disabled:opacity-50"
+                        className="h-10 w-10 rounded-full bg-zinc-800 text-white transition hover:bg-zinc-700 disabled:opacity-50"
                         aria-label="Next video">
                         <FiSkipForward className="mx-auto h-5 w-5" />
                     </button>
 
                     <button type="button" onClick={toggleMute}
-                        className="h-10 w-10 rounded-full bg-zinc-800 text-white hover:bg-zinc-700"
+                        className="h-10 w-10 rounded-full bg-zinc-800 text-white transition hover:bg-zinc-700"
                         aria-label={isMuted ? 'Unmute' : 'Mute'}>
                         {isMuted
                             ? <FiVolumeX className="mx-auto h-5 w-5" />

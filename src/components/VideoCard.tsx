@@ -7,21 +7,24 @@ export default function VideoCard({ video, isActive, onSelect }: VideoCardProps)
     <button
       type="button"
       onClick={() => onSelect(video.id)}
-      className={`w-full text-left cursor-pointer rounded-xl overflow-hidden shadow hover:shadow-lg transition  border${
-        isActive ? 'border-white/40' : 'border-transparent'
+      className={`w-full cursor-pointer overflow-hidden rounded-xl border text-left transition ${
+        isActive
+          ? 'border-red-400/70 bg-zinc-800/70 shadow-[0_0_0_1px_rgba(248,113,113,0.22)]'
+          : 'border-zinc-800 bg-zinc-900/50 hover:border-zinc-700 hover:bg-zinc-800/50'
       }`}
     >
-      <div className="flex items-center gap-3 p-2">
-          <div className="relative w-[60px] h-[50px] shrink-0">
+      <div className="flex items-center gap-3 p-2.5">
+          <div className="relative h-[36px] w-[52px] shrink-0 overflow-hidden rounded-md">
             <Image
               src={video.thumbnail}
               alt={video.title}
               fill
-              className="object-cover rounded"
+              className="object-cover"
             />
           </div>
-          <div>
-            <p className= {`font-light text-sm font-serif ${isActive ? 'text-white' : 'text-white/70'}`}>{video.title}</p>
+          <div className="min-w-0">
+            <p className={`line-clamp-2 text-[10px] ${isActive ? 'text-zinc-100' : 'text-zinc-300'}`}>{video.title}</p>
+            <p className="mt-1 line-clamp-1 text-xs text-zinc-500">{video.channel}</p>
           </div>
       </div>
     </button>

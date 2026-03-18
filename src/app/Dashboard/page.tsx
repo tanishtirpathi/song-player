@@ -5,9 +5,10 @@ import { useYoutubeSearch } from '@/hooks/useYoutubeSearch';
 import RelatedVideos from '@/components/RelatedVideos';
 import SelectedVideo from '@/components/SelectedVideo';
 import Player from '@/components/Player';
-import Search from '@/components/Search';
+import SearchBar from '@/components/SearchBar';
 export default function Dashboard() {
   const [selectedVideoId, setSelectedVideoId] = useState<string | null>(null);
+  const [isVideoMode, setIsVideoMode] = useState(true);
   const { videos, loading, search } = useYoutubeSearch();
   const activeVideoId = videos.some((video) => video.id === selectedVideoId)
     ? selectedVideoId
@@ -15,21 +16,45 @@ export default function Dashboard() {
   const activeVideo = videos.find((video) => video.id === activeVideoId) ?? null;
 
   return (
-    <main className="max-w-6xl mx-auto px-3 pt-4 pb-6">
-      <Search onSearch={search} />
-      {loading && <p className="text-center">Loading...</p>}
-
-      <section className="mt-4 grid grid-cols-1 lg:grid-cols-[2fr_1fr] items-start gap-4">
-        <div className="w-full">
-          <SelectedVideo activeVideoId={activeVideoId} activeVideo={activeVideo} />
-          <Player videos={videos} activeVideoId={activeVideoId} onSelectVideo={setSelectedVideoId } />
+    <main className="mx-auto max-w-7xl px-3 py-4 md:px-5 md:py-6">
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-xs uppercase tracking-[0.22em] text-zinc-400">Playlistr</p>
         </div>
+      </div>
+
+      <SearchBar onSearch={search} />
+      {loading && <p className="mt-2 text-sm text-zinc-300">Loading results...</p>}
+
+      <section className="flex items-center justify-between gap-6">
         <div className="w-full">
-         <RelatedVideos
-          videos={videos}
-          selectedVideoId={activeVideoId}
-          onSelectVideo={setSelectedVideoId}
-        />
+          <div className="mb-3 flex items-center justify-between">
+            <button
+              type="button"
+              onClick={() => setIsVideoMode((previous) => !previous)}
+              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                isVideoMode
+                  ? 'bg-red-500 text-white shadow-[0_0_0_1px_rgba(255,255,255,0.08)] hover:bg-red-400'
+                  : 'bg-zinc-800 text-zinc-200 hover:bg-zinc-700'
+              }`}
+            >
+              {isVideoMode ? 'Video Mode' : 'Audio Mode'}
+            </button>
+          </div>
+
+          <SelectedVideo
+            activeVideoId={activeVideoId}
+            activeVideo={activeVideo}
+            isVideoMode={isVideoMode}
+          />
+          <Player videos={videos} activeVideoId={activeVideoId} onSelectVideo={setSelectedVideoId} />
+        </div>
+        <div className="w-[60%]">
+          <RelatedVideos
+            videos={videos}
+            selectedVideoId={activeVideoId}
+            onSelectVideo={setSelectedVideoId}
+          />
         </div>
       </section>
     </main>
