@@ -69,14 +69,9 @@ export default function Player({ videos, activeVideoId, onSelectVideo }: PlayerP
 
     const postToAllYoutubeIframes = (func: string, args: unknown[] = []) => {
         const iframes = document.querySelectorAll<HTMLIFrameElement>('iframe[data-youtube-player="true"]');
-
         iframes.forEach((iframe) => {
             iframe.contentWindow?.postMessage(
-                JSON.stringify({
-                    event: 'command',
-                    func,
-                    args,
-                }),
+                JSON.stringify({ event: 'command', func, args }),
                 'https://www.youtube.com'
             );
         });
@@ -89,13 +84,8 @@ export default function Player({ videos, activeVideoId, onSelectVideo }: PlayerP
         const nextDuration = Number(player.getDuration?.() ?? 0);
         const nextTime = Number(player.getCurrentTime?.() ?? 0);
 
-        if (!Number.isNaN(nextDuration) && nextDuration >= 0) {
-            setDuration(nextDuration);
-        }
-
-        if (!Number.isNaN(nextTime) && nextTime >= 0) {
-            setCurrentTime(nextTime);
-        }
+        if (!Number.isNaN(nextDuration) && nextDuration >= 0) setDuration(nextDuration);
+        if (!Number.isNaN(nextTime) && nextTime >= 0) setCurrentTime(nextTime);
     }, [isSeeking]);
 
     useEffect(() => {
@@ -111,24 +101,15 @@ export default function Player({ videos, activeVideoId, onSelectVideo }: PlayerP
     useEffect(() => {
         const bindPlayer = () => {
             if (!window.YT?.Player) return;
-
             const iframeElement = document.getElementById('selected-youtube-player');
             if (!iframeElement) return;
 
-            try {
-                playerRef.current?.destroy?.();
-            } catch {
-                // Ignore cleanup errors while rebinding the iframe player.
-            }
+            try { playerRef.current?.destroy?.(); } catch { }
 
             playerRef.current = new window.YT.Player('selected-youtube-player', {
                 events: {
-                    onReady: () => {
-                        syncPlayerMetrics();
-                    },
-                    onStateChange: (event) => {
-                        setIsPlaying(event.data === 1);
-                    },
+                    onReady: () => syncPlayerMetrics(),
+                    onStateChange: (event) => setIsPlaying(event.data === 1),
                 },
             });
         };
@@ -144,9 +125,7 @@ export default function Player({ videos, activeVideoId, onSelectVideo }: PlayerP
             bindPlayer();
         };
 
-        return () => {
-            window.onYouTubeIframeAPIReady = previousReadyHandler;
-        };
+        return () => { window.onYouTubeIframeAPIReady = previousReadyHandler; };
     }, [activeVideoId, syncPlayerMetrics]);
 
     useEffect(() => {
@@ -155,13 +134,7 @@ export default function Player({ videos, activeVideoId, onSelectVideo }: PlayerP
     }, [syncPlayerMetrics]);
 
     useEffect(() => {
-        return () => {
-            try {
-                playerRef.current?.destroy?.();
-            } catch {
-                // Ignore cleanup errors on unmount.
-            }
-        };
+        return () => { try { playerRef.current?.destroy?.(); } catch { } };
     }, []);
 
     const seekTo = (seconds: number) => {
@@ -190,36 +163,15 @@ export default function Player({ videos, activeVideoId, onSelectVideo }: PlayerP
             setIsMuted(false);
             return;
         }
-
         playerRef.current?.mute?.();
         postToAllYoutubeIframes('mute');
         setIsMuted(true);
     };
 
-    const handleSeekChange = (value: number) => {
-        setIsSeeking(true);
-        setPendingSeekPercent(value);
-        const nextTime = duration > 0 ? (value / 100) * duration : 0;
-        setCurrentTime(nextTime);
-    };
 
-    const commitSeek = () => {
-        if (!isSeeking) return;
-        const nextTime = duration > 0 ? (pendingSeekPercent / 100) * duration : 0;
-        seekTo(nextTime);
-        setIsSeeking(false);
-    };
+  
+    const jumpBy = (delta: number) => seekTo(currentTime + delta);
 
-    const jumpBy = (delta: number) => {
-        seekTo(currentTime + delta);
-    };
-
-    const formatTime = (seconds: number) => {
-        const safeSeconds = Math.max(0, Math.floor(seconds));
-        const mins = Math.floor(safeSeconds / 60);
-        const secs = safeSeconds % 60;
-        return `${mins}:${secs.toString().padStart(2, '0')}`;
-    };
 
     const goPrev = () => {
         if (videos.length === 0) return;
@@ -236,104 +188,64 @@ export default function Player({ videos, activeVideoId, onSelectVideo }: PlayerP
     };
 
     return (
-        <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-zinc-800 bg-gradient-to-r from-zinc-950 via-zinc-900 to-zinc-950/95 backdrop-blur">
-            <div className="mx-auto max-w-6xl px-4 py-3">
-                <div className="mb-2">
-                    <input
-                        type="range"
-                        min={0}
-                        max={100}
-                        step={0.1}
-                        value={isSeeking ? pendingSeekPercent : percent}
-                        onChange={(event) => handleSeekChange(Number(event.target.value))}
-                        onMouseUp={commitSeek}
-                        onTouchEnd={commitSeek}
-                        className="w-full accent-red-500"
-                        aria-label="Seek playback position"
-                    />
-                    <div className="mt-1 flex items-center justify-between text-xs text-zinc-400">
-                        <span>{formatTime(currentTime)}</span>
-                        <span>{formatTime(duration)}</span>
-                    </div>
-                </div>
+        <div className="w-full  rounded-md px-4 py-3">
 
-                <div className="flex items-center gap-4">
-                    <div className="min-w-0 flex-1">
+            {/* Controls row */}
+            <div className="flex items-center gap-4">
+                {/* Now playing info */}
+                <div className="min-w-0 flex-1">
                     <p className="text-xs text-zinc-400">Now Playing</p>
-                    <p className="text-sm text-white truncate">{activeVideo?.title ?? 'Select a video to play'}</p>
+                    <p className="truncate text-sm text-white">{activeVideo?.title ?? 'Select a video to play'}</p>
                 </div>
 
+                {/* Buttons */}
                 <div className="flex items-center gap-2">
-                    <button
-                        type="button"
-                        onClick={goPrev}
+                    <button type="button" onClick={goPrev} disabled={videos.length === 0}
                         className="h-10 w-10 rounded-full bg-zinc-800 text-white hover:bg-zinc-700 disabled:opacity-50"
-                        disabled={videos.length === 0}
-                        aria-label="Previous video"
-                    >
+                        aria-label="Previous video">
                         <FiSkipBack className="mx-auto h-5 w-5" />
                     </button>
 
-                    <button
-                        type="button"
-                        onClick={() => jumpBy(-10)}
+                    <button type="button" onClick={() => jumpBy(-10)} disabled={videos.length === 0}
                         className="h-10 w-10 rounded-full bg-zinc-800 text-white hover:bg-zinc-700 disabled:opacity-50"
-                        disabled={videos.length === 0}
-                        aria-label="Rewind 10 seconds"
-                    >
+                        aria-label="Rewind 10 seconds">
                         <FiRewind className="mx-auto h-5 w-5" />
                     </button>
 
                     {isPlaying ? (
-                        <button
-                            type="button"
-                            onClick={pause}
+                        <button type="button" onClick={pause}
                             className="h-11 w-11 rounded-full bg-red-500 text-white hover:bg-red-400"
-                            aria-label="Pause"
-                        >
+                            aria-label="Pause">
                             <FiPause className="mx-auto h-5 w-5" />
                         </button>
                     ) : (
-                        <button
-                            type="button"
-                            onClick={play}
+                        <button type="button" onClick={play}
                             className="h-11 w-11 rounded-full bg-red-500 text-white hover:bg-red-400"
-                            aria-label="Play"
-                        >
+                            aria-label="Play">
                             <FiPlay className="mx-auto h-5 w-5" />
                         </button>
                     )}
 
-                    <button
-                        type="button"
-                        onClick={() => jumpBy(10)}
+                    <button type="button" onClick={() => jumpBy(10)} disabled={videos.length === 0}
                         className="h-10 w-10 rounded-full bg-zinc-800 text-white hover:bg-zinc-700 disabled:opacity-50"
-                        disabled={videos.length === 0}
-                        aria-label="Forward 10 seconds"
-                    >
+                        aria-label="Forward 10 seconds">
                         <FiFastForward className="mx-auto h-5 w-5" />
                     </button>
 
-                    <button
-                        type="button"
-                        onClick={goNext}
+                    <button type="button" onClick={goNext} disabled={videos.length === 0}
                         className="h-10 w-10 rounded-full bg-zinc-800 text-white hover:bg-zinc-700 disabled:opacity-50"
-                        disabled={videos.length === 0}
-                        aria-label="Next video"
-                    >
+                        aria-label="Next video">
                         <FiSkipForward className="mx-auto h-5 w-5" />
                     </button>
 
-                    <button
-                        type="button"
-                        onClick={toggleMute}
+                    <button type="button" onClick={toggleMute}
                         className="h-10 w-10 rounded-full bg-zinc-800 text-white hover:bg-zinc-700"
-                        aria-label={isMuted ? 'Unmute' : 'Mute'}
-                    >
-                        {isMuted ? <FiVolumeX className="mx-auto h-5 w-5" /> : <FiVolume2 className="mx-auto h-5 w-5" />}
+                        aria-label={isMuted ? 'Unmute' : 'Mute'}>
+                        {isMuted
+                            ? <FiVolumeX className="mx-auto h-5 w-5" />
+                            : <FiVolume2 className="mx-auto h-5 w-5" />}
                     </button>
                 </div>
-            </div>
             </div>
         </div>
     );

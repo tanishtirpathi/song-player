@@ -5,54 +5,33 @@ import { useYoutubeSearch } from '@/hooks/useYoutubeSearch';
 import RelatedVideos from '@/components/RelatedVideos';
 import SelectedVideo from '@/components/SelectedVideo';
 import Player from '@/components/Player';
+import Search from '@/components/Search';
 export default function Dashboard() {
-  const [query, setQuery] = useState('');
   const [selectedVideoId, setSelectedVideoId] = useState<string | null>(null);
   const { videos, loading, search } = useYoutubeSearch();
   const activeVideoId = videos.some((video) => video.id === selectedVideoId)
     ? selectedVideoId
     : videos[0]?.id ?? null;
+  const activeVideo = videos.find((video) => video.id === activeVideoId) ?? null;
 
   return (
-    <main className="max-w-6xl mx-auto p-16 pb-28">
-      <div className="flex gap-3 mb-8">
-        <input
-          type="text"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          onKeyDown={(e) => e.key === 'Enter' && query.trim() && search(query)}
-          placeholder="Search YouTube..."
-          className="flex-1 border rounded-lg px-4 py-2"
-        />
-        <button
-          onClick={() => query.trim() && search(query)}
-          className="bg-red-500 text-white px-6 py-2 rounded-lg"
-        >
-          Search
-        </button>
-      </div>
-
+    <main className="max-w-6xl mx-auto px-3 pt-4 pb-6">
+      <Search onSearch={search} />
       {loading && <p className="text-center">Loading...</p>}
 
-      <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div>
-
-          <SelectedVideo activeVideoId={activeVideoId} />
+      <section className="mt-4 grid grid-cols-1 lg:grid-cols-[2fr_1fr] items-start gap-4">
+        <div className="w-full">
+          <SelectedVideo activeVideoId={activeVideoId} activeVideo={activeVideo} />
+          <Player videos={videos} activeVideoId={activeVideoId} onSelectVideo={setSelectedVideoId } />
         </div>
-
-
-        <RelatedVideos
+        <div className="w-full">
+         <RelatedVideos
           videos={videos}
           selectedVideoId={activeVideoId}
           onSelectVideo={setSelectedVideoId}
         />
+        </div>
       </section>
-
-      <Player
-        videos={videos}
-        activeVideoId={activeVideoId}
-        onSelectVideo={setSelectedVideoId}
-      />
     </main>
   );
 }

@@ -1,13 +1,6 @@
 // src/hooks/useYoutubeSearch.ts
 import { useState } from 'react';
-
-type Video = {
-  id: string;
-  title: string;
-  thumbnail: string;
-  channel: string;
-  publishedAt?: string;
-};
+import { Video } from '@/types/Video';
 
 export function useYoutubeSearch() {
   const [videos, setVideos] = useState<Video[]>([]);

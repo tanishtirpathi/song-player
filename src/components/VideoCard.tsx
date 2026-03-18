@@ -1,27 +1,14 @@
-// src/components/VideoCard.tsx
 "use client";
 import Image from "next/image";
-
-type Video = {
-  id: string;
-  title: string;
-  thumbnail: string;
-  channel: string;
-};
-
-type VideoCardProps = {
-  video: Video;
-  isActive: boolean;
-  onSelect: (videoId: string) => void;
-};
+import { VideoCardProps } from "@/types/Video";
 
 export default function VideoCard({ video, isActive, onSelect }: VideoCardProps) {
   return (
     <button
       type="button"
       onClick={() => onSelect(video.id)}
-      className={`w-full text-left cursor-pointer rounded-xl overflow-hidden shadow hover:shadow-lg transition border ${
-        isActive ? 'border-red-500' : 'border-transparent'
+      className={`w-full text-left cursor-pointer rounded-xl overflow-hidden shadow hover:shadow-lg transition  border${
+        isActive ? 'border-white/40' : 'border-transparent'
       }`}
     >
       <div className="flex items-center gap-3 p-2">
@@ -34,7 +21,7 @@ export default function VideoCard({ video, isActive, onSelect }: VideoCardProps)
             />
           </div>
           <div>
-            <p className="font-light text-sm ">{video.title}</p>
+            <p className= {`font-light text-sm font-serif ${isActive ? 'text-white' : 'text-white/70'}`}>{video.title}</p>
           </div>
       </div>
     </button>
