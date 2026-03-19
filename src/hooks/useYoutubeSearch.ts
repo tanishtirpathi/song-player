@@ -1,19 +1,12 @@
 // src/hooks/useYoutubeSearch.ts
-import { useState } from 'react';
-
-type Video = {
-  id: string;
-  title: string;
-  thumbnail: string;
-  channel: string;
-  publishedAt?: string;
-};
+import { useCallback, useState } from 'react';
+import { Video } from '@/types/Video';
 
 export function useYoutubeSearch() {
   const [videos, setVideos] = useState<Video[]>([]);
   const [loading, setLoading] = useState(false);
 
-  const search = async (query: string) => {
+  const search = useCallback(async (query: string) => {
     if (!query.trim()) return;
     setLoading(true);
 
@@ -33,7 +26,7 @@ export function useYoutubeSearch() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   return { videos, loading, search };
 }
