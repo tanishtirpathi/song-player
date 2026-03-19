@@ -63,7 +63,23 @@
 
 body {
   font-family: var(--font-geist-sans), "Segoe UI", "Noto Sans", sans-serif;
- background-color: rgb(0, 0, 0);
+  background:
+    radial-gradient(circle at 50% -15%, rgba(16, 185, 129, 0.18), transparent 48%),
+    radial-gradient(circle at 0% 80%, rgba(5, 35, 22, 0.8), transparent 45%),
+    #030806;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(16, 185, 129, 0.35);
+  border-radius: 999px;
 }
 
 :root {

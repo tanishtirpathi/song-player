@@ -1,10 +1,18 @@
 "use client";
 import Image from 'next/image';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
+import { Video } from '@/types/Video';
 
-export default function SelectedVideo({ activeVideoId, activeVideo, isVideoMode }) {
+type SelectedVideoProps = {
+  activeVideoId: string | null;
+  activeVideo: Video | null;
+  isVideoMode: boolean;
+};
+
+export default function SelectedVideo({ activeVideoId, activeVideo, isVideoMode }: SelectedVideoProps) {
   const [placeholderSrc, setPlaceholderSrc] = useState('/img.png');
-  const iframeRef = useRef(null);
+  const iframeRef = useRef<HTMLIFrameElement | null>(null);
 
   const embedSrc = useMemo(() => {
     if (!activeVideoId) return '';
@@ -31,10 +39,13 @@ export default function SelectedVideo({ activeVideoId, activeVideo, isVideoMode 
   }, [activeVideoId]);
 
   return (
-    <div className="w-full max-w-md mx-auto">
-      
-      <div className="group relative aspect-square bg-black border border-zinc-800 overflow-hidden 
-      shadow-[0_20px_60px_rgba(0,0,0,0.6)] transition-all duration-300 hover:scale-[1.01]">
+    <motion.div
+      initial={{ opacity: 0, y: 14 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.45 }}
+      className="mx-auto w-[50%] max-w-2xl"
+    >
+      <div className="group relative aspect-square overflow-hidden rounded-2xl border border-emerald-900/50 bg-black shadow-[0_24px_80px_rgba(0,0,0,0.58)]">
 
         {/* Video Layer */}
         {activeVideoId && (
@@ -44,7 +55,7 @@ export default function SelectedVideo({ activeVideoId, activeVideo, isVideoMode 
             ref={iframeRef}
             key={activeVideoId}
             src={embedSrc}
-            className={`absolute inset-0 w-full h-full transition-all duration-500 ${
+            className={`absolute inset-0 h-full w-full transition-all duration-500 ${
               isVideoMode
                 ? 'opacity-100 scale-100'
                 : 'opacity-0 scale-105 pointer-events-none'
@@ -75,9 +86,12 @@ export default function SelectedVideo({ activeVideoId, activeVideo, isVideoMode 
           />
         )}
 
-        {/* Dark overlay for depth */}
-
+        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(8,12,10,0.08)_0%,rgba(2,5,4,0.82)_78%,rgba(2,5,4,0.96)_100%)]" />
+        <div className="absolute bottom-0 left-0 right-0 p-4">
+          <p className="line-clamp-2 text-sm font-medium text-zinc-100 md:text-base">{activeVideo?.title ?? 'Start by searching your next track'}</p>
+          <p className="mt-1 text-xs uppercase tracking-[0.18em] text-zinc-400">{activeVideo?.channel ?? 'Playlitr Discovery'}</p>
+        </div>
       </div>
-    </div>
+    </motion.div>
   );
 }

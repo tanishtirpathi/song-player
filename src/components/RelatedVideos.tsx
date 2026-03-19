@@ -1,6 +1,7 @@
 "use client";
 
 import VideoCard from "./VideoCard";
+import { motion } from 'framer-motion';
 import {  RelatedVideosProps } from "@/types/Video";
 export default function RelatedVideos({
   videos,
@@ -8,12 +9,17 @@ export default function RelatedVideos({
   onSelectVideo,
 }: RelatedVideosProps) {
   return (
-    <div className="rounded-xl ml-14 w-full border border-zinc-800/80 bg-zinc-900/70 p-3 text-white shadow-lg shadow-black/25 backdrop-blur">
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.45 }}
+      className="w-full rounded-2xl bg-black/45 p-3 text-white shadow-[0_22px_52px_rgba(0,0,0,0.4)] backdrop-blur-md"
+    >
       <div className="mb-3 flex items-center justify-between">
-        <p className="text-xs font-semibold  tracking-[0.16em] text-zinc-400">Related Songs</p>
+        <p className="text-xs font-semibold tracking-[0.16em] text-zinc-400">Related Songs</p>
       </div>
 
-      <div className="grid max-h-[70vh] grid-cols-1 gap-2 overflow-y-auto pr-1 w-full">
+      <div className="grid max-h-[70vh] w-full grid-cols-1 gap-1 overflow-y-auto pr-1">
         {videos.map((video) => (
           <VideoCard
             key={video.id}
@@ -29,6 +35,6 @@ export default function RelatedVideos({
           </p>
         )}
       </div>
-    </div>
+    </motion.div>
   );
 }

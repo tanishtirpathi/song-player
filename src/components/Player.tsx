@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
 import {
     FiFastForward,
     FiPause,
@@ -193,7 +194,12 @@ export default function Player({ videos, activeVideoId, onSelectVideo }: PlayerP
     };
 
     return (
-        <div className="mt-3 w-full rounded-md border border-zinc-800/40  px-4 py-3 shadow-lg shadow-black/25 backdrop-blur">
+        <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.08 }}
+            className="mt-4 w-full rounded-2xl border border-emerald-900/55 bg-black/45 px-4 py-3 shadow-[0_22px_52px_rgba(0,0,0,0.45)] backdrop-blur-md"
+        >
 
             {/* Controls row */}
             <div className="flex flex-wrap items-center gap-4">
@@ -206,45 +212,49 @@ export default function Player({ videos, activeVideoId, onSelectVideo }: PlayerP
                 {/* Buttons */}
                 <div className="flex items-center gap-2">
                     <button type="button" onClick={goPrev} disabled={videos.length === 0}
-                        className="h-10 w-10 rounded-full bg-zinc-800 text-white transition hover:bg-zinc-700 disabled:opacity-50"
+                        className="h-10 w-10 rounded-full border border-zinc-700 bg-zinc-900/90 text-white transition hover:border-emerald-600/55 hover:bg-zinc-800 disabled:opacity-50"
                         aria-label="Previous video">
                         <FiSkipBack className="mx-auto h-5 w-5" />
                     </button>
 
                     <button type="button" onClick={() => jumpBy(-10)} disabled={videos.length === 0}
-                        className="h-10 w-10 rounded-full bg-zinc-800 text-white transition hover:bg-zinc-700 disabled:opacity-50"
+                        className="h-10 w-10 rounded-full border border-zinc-700 bg-zinc-900/90 text-white transition hover:border-emerald-600/55 hover:bg-zinc-800 disabled:opacity-50"
                         aria-label="Rewind 10 seconds">
                         <FiRewind className="mx-auto h-5 w-5" />
                     </button>
 
                     {isPlaying ? (
-                        <button type="button" onClick={pause}
-                            className="h-11 w-11 rounded-full bg-green-500 text-white transition hover:bg-green-400"
+                        <motion.button type="button" onClick={pause}
+                            whileTap={{ scale: 0.95 }}
+                            whileHover={{ y: -1 }}
+                            className="h-11 w-11 rounded-full border border-emerald-300/80 bg-emerald-400 text-black transition hover:bg-emerald-300"
                             aria-label="Pause">
                             <FiPause className="mx-auto h-5 w-5" />
-                        </button>
+                        </motion.button>
                     ) : (
-                        <button type="button" onClick={play}
-                            className="h-11 w-11 rounded-full bg-green-500 text-white transition hover:bg-green-400"
+                        <motion.button type="button" onClick={play}
+                            whileTap={{ scale: 0.95 }}
+                            whileHover={{ y: -1 }}
+                            className="h-11 w-11 rounded-full border border-emerald-300/80 bg-emerald-400 text-black transition hover:bg-emerald-300"
                             aria-label="Play">
                             <FiPlay className="mx-auto h-5 w-5" />
-                        </button>
+                        </motion.button>
                     )}
 
                     <button type="button" onClick={() => jumpBy(10)} disabled={videos.length === 0}
-                        className="h-10 w-10 rounded-full bg-zinc-800 text-white transition hover:bg-zinc-700 disabled:opacity-50"
+                        className="h-10 w-10 rounded-full border border-zinc-700 bg-zinc-900/90 text-white transition hover:border-emerald-600/55 hover:bg-zinc-800 disabled:opacity-50"
                         aria-label="Forward 10 seconds">
                         <FiFastForward className="mx-auto h-5 w-5" />
                     </button>
 
                     <button type="button" onClick={goNext} disabled={videos.length === 0}
-                        className="h-10 w-10 rounded-full bg-zinc-800 text-white transition hover:bg-zinc-700 disabled:opacity-50"
+                        className="h-10 w-10 rounded-full border border-zinc-700 bg-zinc-900/90 text-white transition hover:border-emerald-600/55 hover:bg-zinc-800 disabled:opacity-50"
                         aria-label="Next video">
                         <FiSkipForward className="mx-auto h-5 w-5" />
                     </button>
 
                     <button type="button" onClick={toggleMute}
-                        className="h-10 w-10 rounded-full bg-zinc-800 text-white transition hover:bg-zinc-700"
+                        className="h-10 w-10 rounded-full border border-zinc-700 bg-zinc-900/90 text-white transition hover:border-emerald-600/55 hover:bg-zinc-800"
                         aria-label={isMuted ? 'Unmute' : 'Mute'}>
                         {isMuted
                             ? <FiVolumeX className="mx-auto h-5 w-5" />
@@ -252,6 +262,6 @@ export default function Player({ videos, activeVideoId, onSelectVideo }: PlayerP
                     </button>
                 </div>
             </div>
-        </div>
+        </motion.div>
     );
 }
