@@ -10,7 +10,7 @@ export default function Search({ onSearch }: SearchProps) {
 
     return (
         <div className="w-full max-w-3xl mb-4">
-            <div className="flex items-center gap-3 rounded-xl border border-zinc-700/80 bg-zinc-900/70 px-2 py-2 shadow-lg shadow-black/20 backdrop-blur">
+            <div className="flex items-center gap-3 rounded-xl border border-zinc-700/80 bg-zinc-900/70 px-2 py-1 shadow-lg shadow-black/20 backdrop-blur">
                 
                 <input
                     type="text"
@@ -23,7 +23,7 @@ export default function Search({ onSearch }: SearchProps) {
 
                 <button
                     onClick={() => query.trim() && onSearch(query)}
-                    className="rounded-lg bg-red-500 px-4 py-2 text-sm font-semibold text-white transition-all duration-200 hover:bg-red-400 active:scale-95"
+                    className="rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white transition-all duration-200 hover:bg-green-400 active:scale-95"
                 >
                     Search
                 </button>

@@ -193,7 +193,7 @@ export default function Player({ videos, activeVideoId, onSelectVideo }: PlayerP
     };
 
     return (
-        <div className="mt-3 w-full rounded-xl border border-zinc-800/80 bg-zinc-900/75 px-4 py-3 shadow-lg shadow-black/25 backdrop-blur">
+        <div className="mt-3 w-full rounded-md border border-zinc-800/40  px-4 py-3 shadow-lg shadow-black/25 backdrop-blur">
 
             {/* Controls row */}
             <div className="flex flex-wrap items-center gap-4">
@@ -219,13 +219,13 @@ export default function Player({ videos, activeVideoId, onSelectVideo }: PlayerP
 
                     {isPlaying ? (
                         <button type="button" onClick={pause}
-                            className="h-11 w-11 rounded-full bg-red-500 text-white transition hover:bg-red-400"
+                            className="h-11 w-11 rounded-full bg-green-500 text-white transition hover:bg-green-400"
                             aria-label="Pause">
                             <FiPause className="mx-auto h-5 w-5" />
                         </button>
                     ) : (
                         <button type="button" onClick={play}
-                            className="h-11 w-11 rounded-full bg-red-500 text-white transition hover:bg-red-400"
+                            className="h-11 w-11 rounded-full bg-green-500 text-white transition hover:bg-green-400"
                             aria-label="Play">
                             <FiPlay className="mx-auto h-5 w-5" />
                         </button>

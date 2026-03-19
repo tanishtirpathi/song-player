@@ -7,10 +7,10 @@ export default function VideoCard({ video, isActive, onSelect }: VideoCardProps)
     <button
       type="button"
       onClick={() => onSelect(video.id)}
-      className={`w-full cursor-pointer overflow-hidden rounded-xl border text-left transition ${
+      className={`w-full cursor-pointer overflow-hidden border-b bg-transparent text-left transition ${
         isActive
-          ? 'border-red-400/70 bg-zinc-800/70 shadow-[0_0_0_1px_rgba(248,113,113,0.22)]'
-          : 'border-zinc-800 bg-zinc-900/50 hover:border-zinc-700 hover:bg-zinc-800/50'
+          ? 'border-green-400/70'
+          : 'border-zinc-800 hover:border-zinc-700'
       }`}
     >
       <div className="flex items-center gap-3 p-2.5">

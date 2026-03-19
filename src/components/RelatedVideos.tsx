@@ -8,9 +8,9 @@ export default function RelatedVideos({
   onSelectVideo,
 }: RelatedVideosProps) {
   return (
-    <div className="rounded-xl w-full border border-zinc-800/80 bg-zinc-900/70 p-3 text-white shadow-lg shadow-black/25 backdrop-blur">
+    <div className="rounded-xl ml-14 w-full border border-zinc-800/80 bg-zinc-900/70 p-3 text-white shadow-lg shadow-black/25 backdrop-blur">
       <div className="mb-3 flex items-center justify-between">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-zinc-400">Related Videos</p>
+        <p className="text-xs font-semibold  tracking-[0.16em] text-zinc-400">Related Songs</p>
       </div>
 
       <div className="grid max-h-[70vh] grid-cols-1 gap-2 overflow-y-auto pr-1 w-full">
