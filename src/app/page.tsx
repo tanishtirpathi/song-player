@@ -1,144 +1,50 @@
-'use client'
+"use client";
 
-import { motion, useMotionValue, useSpring } from 'framer-motion'
-import Link from 'next/link'
-import { useEffect } from 'react'
+import { signIn, signOut, useSession } from "next-auth/react";
 
 export default function Home() {
-  const cursorX = useMotionValue(0)
-  const cursorY = useMotionValue(0)
-
-  const springX = useSpring(cursorX, { stiffness: 300, damping: 30 })
-  const springY = useSpring(cursorY, { stiffness: 300, damping: 30 })
-
-  useEffect(() => {
-    const moveCursor = (e: MouseEvent) => {
-      cursorX.set(e.clientX - 100)
-      cursorY.set(e.clientY - 100)
-    }
-
-    window.addEventListener('mousemove', moveCursor)
-    return () => window.removeEventListener('mousemove', moveCursor)
-  }, [cursorX, cursorY])
+  const { data: session, status } = useSession();
 
   return (
-    <main className="relative min-h-screen bg-black text-white flex items-center justify-center overflow-hidden">
+    <main className="min-h-screen bg-gradient-to-b from-white via-emerald-50 to-white px-6 py-12 md:px-10">
+      <section className="mx-auto flex w-full max-w-3xl flex-col gap-6 rounded-3xl border border-emerald-200 bg-white p-6 shadow-[0_20px_50px_-24px_rgba(6,95,70,0.4)] md:p-10">
+        <div className="space-y-3">
+          <p className="inline-flex rounded-full border border-emerald-200 bg-emerald-100 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-emerald-800">
+            Playlitr
+          </p>
+          <h1 className="text-3xl font-extrabold tracking-tight text-emerald-950 md:text-4xl">
+            Spotify Playlist Tester
+          </h1>
+          <p className="text-sm text-emerald-900/80 md:text-base">
+            Login with Spotify and test playlist access from your app.
+          </p>
+        </div>
 
-      {/* Cursor Glow */}
-      <motion.div
-        style={{ translateX: springX, translateY: springY }}
-        className="pointer-events-none fixed top-0 left-0 w-[200px] h-[200px] bg-emerald-500/20 rounded-full blur-3xl z-0"
-      />
-
-      {/* Background Glow */}
-      <div className="absolute inset-0 pointer-events-none">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1.5 }}
-          className="absolute top-[-140px] left-1/2 -translate-x-1/2 w-[520px] h-[520px] bg-emerald-500/20 blur-[160px] rounded-full"
-        />
-
-        <motion.div
-          initial={{ opacity: 0, x: 100 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 1.5, delay: 0.3 }}
-          className="absolute bottom-[-120px] right-[-100px] w-[420px] h-[420px] bg-emerald-800/20 blur-[140px] rounded-full"
-        />
-      </div>
-
-      {/* Content */}
-      <section className="relative z-10 max-w-3xl px-6 text-center flex flex-col items-center">
-
-        {/* Brand */}
-        <motion.p
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="text-xs tracking-[0.4em] uppercase text-emerald-400/70"
-        >
-          Playlitr
-        </motion.p>
-
-        {/* Headline */}
-        <motion.h1
-          initial={{ opacity: 0, y: 40 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4 }}
-          className="mt-6 text-4xl sm:text-5xl md:text-6xl font-semibold leading-tight"
-        >
-          Not Just Music.
-          <br />
-          <span className="text-emerald-400">A Story You Listen To.</span>
-        </motion.h1>
-
-        {/* Text */}
-        <motion.div
-          initial="hidden"
-          animate="visible"
-          variants={{
-            hidden: {},
-            visible: {
-              transition: { staggerChildren: 0.3 }
-            }
-          }}
-          className="mt-8 space-y-6 text-zinc-400 text-sm sm:text-base md:text-lg leading-relaxed max-w-2xl"
-        >
-          {["You don’t open Playlitr to scroll. You open it to feel something.",
-            "No ads. No noise. No chaos. Just pure sound — flowing.",
-            "Every track connects. Every moment builds. Like a story."]
-            .map((text, i) => (
-              <motion.p
-                key={i}
-                variants={{
-                  hidden: { opacity: 0, y: 20 },
-                  visible: { opacity: 1, y: 0 }
-                }}
-              >
-                {text}
-              </motion.p>
-            ))}
-        </motion.div>
-
-        {/* CTA */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 1.2 }}
-          className="mt-12"
-        >
-          <Link
-            href="/Dashboard"
-            className="group relative inline-flex items-center gap-2 rounded-full bg-emerald-400 px-8 py-3 text-sm font-semibold uppercase tracking-[0.2em] text-black overflow-hidden"
+        {status === "loading" ? (
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900">
+            Checking your session...
+          </div>
+        ) : !session ? (
+          <button
+            onClick={() => signIn("spotify")}
+            className="h-12 w-full rounded-xl bg-emerald-600 px-5 text-sm font-semibold text-white transition hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-500/25 md:w-fit"
           >
-            <span className="relative z-10">Start Listening</span>
-
-            {/* hover glow */}
-            <span className="absolute inset-0 bg-white/20 opacity-0 group-hover:opacity-100 transition duration-300" />
-
-            <span className="relative z-10 transition-transform duration-300 group-hover:translate-x-1">→</span>
-          </Link>
-        </motion.div>
-
-        {/* Footer */}
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.5 }}
-          className="mt-10 text-xs text-zinc-600"
-        >
-          Free forever. No signup required.
-        </motion.p>
-            {/* Footer */}
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.5 }}
-          className="mt-10 text-sm text-white/90 relative top-15"
-        >
-         Made by Tanish Tirpathi
-        </motion.p>
+            Login with Spotify
+          </button>
+        ) : (
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900">
+              Logged in successfully.
+            </p>
+            <button
+              onClick={() => signOut()}
+              className="h-11 rounded-xl border border-emerald-300 bg-white px-5 text-sm font-semibold text-emerald-900 transition hover:bg-emerald-50 focus:outline-none focus:ring-4 focus:ring-emerald-500/20"
+            >
+              Logout
+            </button>
+          </div>
+        )}
       </section>
     </main>
-  )
+  );
 }
